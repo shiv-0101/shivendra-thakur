@@ -1,6 +1,6 @@
 Name: Shivendra Thakur
 Email: 1272250845@mitwpu.edu.in
-Video: PASTE UNLISTED VIDEO LINK
+Video: (https://youtu.be/EzBGUtgBTGs)
 Run: python checker.py <pack_folder>
  
 # Ridgeline weather network: data checker and report
