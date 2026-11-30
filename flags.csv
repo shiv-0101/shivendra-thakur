@@ -1,0 +1,17 @@
+station_id,channel,start_utc,end_utc,issue,action,note
+S01,temp_c,2025-03-01 00:00,2025-04-11 23:50,very cold vs network,keep,"-9.7 C vs network median raw, but only -1.1 C after a 6.5 C/km lapse-rate adjustment for 2913 m: real mountain cold."
+S01,pressure_hpa,2025-03-01 00:00,2025-04-11 23:50,very low pressure vs network,keep,709 hPa looks wrong next to others but matches sea-level pressure within +0.9 hPa once 2913 m elevation is accounted for.
+S02,pressure_hpa,2025-03-21 17:20,2025-04-11 23:50,pressure level step,correct,Relative to the other stations (reduced to sea level) this one jumps by +6.8 hPa at 2025-03-21 17:20 and stays; weather would move all stations together. Corrected by subtracting the step (assumes pre-step board was right).
+S03,temp_c,2025-03-05 14:20,2025-03-05 14:20,impossible value,exclude,-40 temp_c is a sensor error code / outside physical range (neighbours read normal values).
+S03,temp_c,2025-03-12 03:40,2025-03-12 03:40,impossible value,exclude,85 temp_c is a sensor error code / outside physical range (neighbours read normal values).
+S03,temp_c,2025-03-18 06:00,2025-03-21 14:00,stuck sensor (flat line),exclude,temp_c frozen at 6.5 for 80 h while its neighbours kept moving.
+S03,temp_c,2025-04-02 22:10,2025-04-02 22:10,impossible value,exclude,-40 temp_c is a sensor error code / outside physical range (neighbours read normal values).
+S03,temp_c,2025-04-08 09:50,2025-04-08 09:50,impossible value,exclude,85 temp_c is a sensor error code / outside physical range (neighbours read normal values).
+S04,temp_c,2025-03-19 00:00,2025-04-11 23:50,daytime temperature bias,exclude,"Daytime (GHI>500) temp vs other stations moves +2.6 C (to +6.8 C by the end) from baseline while nights shift only -0.2 C: sun-driven shield heating, not weather. One fixed offset would be wrong; exclude daytime values."
+S04,rain_mm,2025-03-29 01:20,2025-04-02 16:30,rain gauge blocked,exclude,"Others recorded ~31 mm over this period, this gauge ~0 then dumped 33 mm in a few intervals (11.2 mm/10 min, physically too fast); funnel blocked then cleared. Total over the whole span is usable, timing is not."
+S05,metadata,2025-03-01 00:00,2025-04-11 23:50,install-sheet position wrong,correct,"GPS fixes sit at 39.7540,-104.8957, 20.5 km from stations.csv (39.57,-104.8957) and are stable (std<0.001 deg); use GPS position (check digits transposed)."
+S05,rh_pct,2025-03-07 12:00,2025-03-11 00:00,humidity stuck at/above 100,exclude,"RH >= 99% for 84 h, up to 105%, including sunny midday (GHI>832 W/m2); values above 100 are impossible. Sensor saturated/failed, reading drops back to normal at the end."
+S06,all,2025-03-24 16:10,2025-04-11 23:50,logger clock wrong,correct,GPS time minus logger time = +6 h from this point (logger reset after the jump at 2025-03-24 10:10); corrected by adding 6 h to timestamps.
+S07,wind_kmh,2025-03-26 12:00,2025-04-11 23:50,wind scale changed,correct,From 2025-03-26 wind runs at 0.28x what the other stations suggest (was 1.08x before); multiply by 3.60. That is the km/h-to-m/s factor (3.6): looks like a different unit.
+S08,all,2025-03-16 14:00,2025-03-18 01:30,missing records,exclude,No rows for 2140 min (36 h); not interpolated.
+S08,all,2025-04-05 00:00,2025-04-05 23:50,duplicated block,exclude,"144 rows repeat earlier timestamps with identical values and the GPS clock is fine, so this is a replayed copy (appended at row 5834); keep first copy, drop the repeat."
