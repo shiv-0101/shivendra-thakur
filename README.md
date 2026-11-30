@@ -1,36 +1,54 @@
-# Ridgeline Schools Weather Network: 6-week data pack
-
-A small volunteer-run network of 8 automatic weather stations at schools, farms and community
-buildings across a mountain front. Each station has a data logger that records every 10 minutes and
-sends data over a mobile link. Each logger also has a GPS receiver that is meant to keep the clock
-right; the logger writes the GPS sentences it receives to a separate file.
-
-The stations are maintained by volunteers. Nobody has checked this data carefully.
-
+Name: Shivendra Thakur
+Email: 1272250845@mitwpu.edu.in
+Video: PASTE UNLISTED VIDEO LINK
+Run: python checker.py <pack_folder>
+ 
+# Ridgeline weather network: data checker and report
+ 
+This repo checks six weeks of data from 8 volunteer weather stations and helps the coordinator decide two things: which data to trust for the spring summary, and where to send the technician.
+ 
+**Short answer.** Use 7 of 8 stations (some with small fixes). Do not use S04's daytime temperature after about 19 March or its rain from 29 March to 2 April. Send the technician to **S04** to look at the radiation shield.
+ 
 ## Files
-
-| Path | What it is |
+| File | What it is |
 |---|---|
-| `stations.csv` | One row per station: id, name, lat/lon (decimal degrees, from the install sheet), elevation (m), install date, logging interval |
-| `data/Sxx.csv` | Logger records. One row per 10-minute interval, timestamped by the logger clock (meant to be UTC) |
-| `gps/Sxx.nmea` | `logger timestamp,NMEA sentence`, about one per hour. Standard NMEA 0183 `$GPRMC` and `$GPGGA` |
-| `maintenance_log.md` | Volunteers' notes, copied from a shared notebook |
-
-## Columns in `data/Sxx.csv`
-
-| Column | Unit | Notes |
-|---|---|---|
-| `timestamp_utc` | `YYYY-MM-DD HH:MM` | end of the 10-minute interval, logger clock |
-| `temp_c` | °C | air temperature, in a passive radiation shield |
-| `rh_pct` | % | relative humidity |
-| `pressure_hpa` | hPa | station (not sea-level) pressure |
-| `wind_kmh` | km/h | 10-minute mean wind speed |
-| `wind_dir_deg` | degrees | direction the wind blows from |
-| `rain_mm` | mm | rain in the interval, 0.2 mm tipping bucket |
-| `ghi_wm2` | W/m² | global horizontal irradiance |
-
-## Licence and source
-
-The weather values are based on ERA5 reanalysis (Copernicus Climate Change Service, via the
-Open-Meteo archive API, CC BY 4.0). Station names, people, hardware and notes are fictional.
-Use this pack only for this assignment.
+| `checker.py` | The checker. Reads the pack, writes `flags.csv` |
+| `flags.csv` | The 16 problems it found on this pack |
+| `report.pdf` | One-page report for the coordinator (A4) |
+| `DECISIONS.md` | My reasoning, in my own words |
+| `ai_logs/` | My AI chats, unedited, plus a short index |
+ 
+The data pack is **not** in this repo.
+ 
+## How to run
+```
+pip install pandas numpy
+python checker.py path
+```
+It writes `flags.csv` into the folder you run it from. It reads the station list from `stations.csv`, so it works on any pack with the same format and any number of stations. (Checks that compare stations need at least 4.)
+ 
+## What each check does
+1. **GPS position.** The median GPS fix is compared with `stations.csv`. More than 2 km apart means the install sheet is wrong. *Found:* S05.
+2. **Clock.** Logger time minus GPS time. A steady whole-hour difference means the logger clock restarted wrong. Rows are shifted back. *Found:* S06, 6 h slow after 24 March.
+3. **Repeated and missing rows.** Repeated timestamps with a good clock are a pasted copy. Gaps of 30 min or more are listed. *Found:* S08.
+4. **Impossible and frozen values.** Error codes (-40, 85), values outside physical range, a non-zero value repeating for 3 h or more, humidity at 99%+ for a day or in full sun. *Found:* S03, S05.
+5. **Comparison with the other stations.**
+   - Pressure is reduced to sea level; a sudden, lasting step is a board change. *Found:* S02 (+6.8 hPa).
+   - Wind compared with the network; a lasting change of more than 2x is a scale or unit change, snapped to 3.6 if it fits. *Found:* S07.
+   - Temperature in sunshine vs at night; a daytime-only drift is shield heating. *Found:* S04.
+   - Rain: others get rain, this gauge gets none, then dumps it all at once. *Found:* S04.
+6. **Keep flags.** Very cold or very low-pressure readings that match the network once height is accounted for. *Found:* S01. (Odd-looking but real.)
+## Assumptions I made
+- When a step is flagged "correct" (S02 pressure, S07 wind), I assume the equipment from before the change was right.
+- GPS time is true UTC.
+- I used the maintenance log to understand causes, not as proof. Every flag has evidence in the data itself.
+- Thresholds were chosen by looking at this pack. I have not been able to test them on a second pack, so on a new pack some flags may be missed or noisy.
+## What I did not get to
+- No check of GHI against a clear-sky curve, and no wind-direction checks.
+- S04's daytime temperature is excluded, not corrected, because the bias grows over time.
+- The thresholds are fixed numbers, not learned.
+- No automatic tests.
+## How I used AI
+I used AI to write and debug the code and to draft the report. 
+I checked its output against the data myself and kept the dead ends in `ai_logs/`. `DECISIONS.md` is my own writing.
+ 
