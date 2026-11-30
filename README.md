@@ -21,11 +21,10 @@ This repo checks six weeks of data from 8 volunteer weather stations and helps t
 The data pack is **not** in this repo.
  
 ## How to run
-```
-pip install pandas numpy
-python checker.py path
-```
-It writes `flags.csv` into the folder you run it from. It reads the station list from `stations.csv`, so it works on any pack with the same format and any number of stations. (Checks that compare stations need at least 4.)
+1. Install Python 3, then install dependencies: `python -m pip install pandas numpy` (`py` may be used instead of `python` on Windows).
+2. Ensure your data pack contains `stations.csv`, `data/`, and `gps/`.
+3. From the project folder, run `python checker.py "<path-to-data-pack>"` (use `.` if the pack is in the current folder).
+4. The checker writes `flags.csv` to the folder where you ran the command.
  
 ## What each check does
 1. **GPS position.** The median GPS fix is compared with `stations.csv`. More than 2 km apart means the install sheet is wrong. *Found:* S05.
